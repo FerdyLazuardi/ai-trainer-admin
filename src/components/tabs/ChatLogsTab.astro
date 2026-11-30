@@ -25,10 +25,6 @@ const { isActive = false } = Astro.props;
     <button type="button" data-log-subtab="ltm" class="log-subtab-btn px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 cursor-pointer transition-all whitespace-nowrap">
       User LTM Profiles
     </button>
-    <button id="btn-goto-prompts" type="button" class="ml-auto px-3.5 py-2 rounded-xl text-xs font-semibold text-blue-700 hover:text-blue-900 hover:bg-blue-50/80 cursor-pointer transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-      <span>System Prompts</span>
-    </button>
   </div>
 
   <!-- PANE 1: RECENT LOGS & OVERVIEW -->
@@ -695,17 +691,17 @@ const { isActive = false } = Astro.props;
       </div>
     </div>
 
-    <!-- Main Focused Table: User | Total Tanya | Topik Sering Ditanya | Skor KPI | Trend -->
+    <!-- Main Focused Table: User | Questions | Top Topic | Trend | KPI Score -->
     <div class="rounded-2xl border border-gray-200/80 overflow-hidden shadow-xs bg-white">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="bg-gray-50/80 border-b border-gray-200/80 text-gray-600 uppercase text-[10px] font-bold tracking-wide">
             <tr>
               <th class="py-3.5 px-4">User (Field Office)</th>
-              <th class="py-3.5 px-4 w-32 text-right">Total Ask</th>
+              <th class="py-3.5 px-4 w-32 text-right">Questions</th>
               <th class="py-3.5 px-4">Top Topic</th>
+              <th class="py-3.5 px-4 w-48 text-center">Trend</th>
               <th class="py-3.5 px-4 w-28 text-right">KPI Score</th>
-              <th class="py-3.5 px-4 w-24 text-center">Trend</th>
             </tr>
           </thead>
           <tbody id="impact-employee-rows" class="divide-y divide-gray-100 text-gray-700">

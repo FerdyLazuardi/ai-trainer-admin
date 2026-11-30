@@ -1659,10 +1659,10 @@ function renderImpactTrendSparkline(scoresObj: any): string {
     return `<span class="text-xs text-gray-400 font-mono">-</span>`;
   }
 
-  const chartW = 48;
-  const chartH = 20;
-  const padX = 4;
-  const padY = 3;
+  const chartW = 144;
+  const chartH = 28;
+  const padX = 6;
+  const padY = 4;
   const minV = Math.max(0, Math.min(...validVals) - 4);
   const maxV = Math.min(100, Math.max(...validVals) + 4);
   const vRange = maxV - minV || 1;
@@ -1694,10 +1694,10 @@ function renderImpactTrendSparkline(scoresObj: any): string {
 
   const pathD = buildSmoothSparkPath(points);
   return `
-    <div class="inline-flex items-center justify-center" title="KPI Trend: ${escapeHtml(trendLabel)} (${firstPt.month} ${firstPt.val}% → ${lastPt.month} ${lastPt.val}%)">
-      <svg class="w-12 h-5 overflow-visible" viewBox="0 0 ${chartW} ${chartH}" fill="none">
+    <div class="inline-flex items-center justify-center w-full" title="KPI Trend: ${escapeHtml(trendLabel)} (${firstPt.month} ${firstPt.val}% → ${lastPt.month} ${lastPt.val}%)">
+      <svg class="w-36 h-7 overflow-visible" viewBox="0 0 ${chartW} ${chartH}" fill="none">
         <path d="${pathD}" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="2.2" fill="${strokeColor}"/>
+        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="2.8" fill="${strokeColor}"/>
       </svg>
     </div>
   `;
@@ -1855,8 +1855,10 @@ export async function loadKpiImpactView(force = false) {
     empRows.innerHTML = users.map((u: any) => {
       const geoParts = [u.point, u.area, u.regional].filter(Boolean);
       const secondTopicHtml = u.second_topic
-        ? `<div class="text-[10px] text-gray-400 mt-0.5 truncate">Juga tanya: ${escapeHtml(u.second_topic)} (${u.second_topic_count}x)</div>`
+        ? `<div class="text-[10px] text-gray-400 mt-0.5 truncate">Also asked: ${escapeHtml(u.second_topic)} (${u.second_topic_count}x)</div>`
         : '';
+      const activeDays = Number(u.active_days || 0);
+      const activeDaysLabel = `${activeDays} ${activeDays === 1 ? 'active day' : 'active days'}`;
       const hasKpi = u.kpi_score !== null && u.kpi_score !== undefined;
       const statusLower = String(u.kpi_status || '').toLowerCase();
       let skorClass = 'text-gray-900';
@@ -1875,7 +1877,7 @@ export async function loadKpiImpactView(force = false) {
           </td>
           <td class="py-3 px-4 text-right whitespace-nowrap">
             <div class="font-mono font-extrabold text-gray-900 text-xs tabular-nums">${Number(u.total_turns || 0).toLocaleString('id-ID')}x</div>
-            <div class="text-[10px] text-gray-500 font-mono tabular-nums">${Number(u.active_days || 0)} hari aktif</div>
+            <div class="text-[10px] text-gray-500 font-mono tabular-nums">${activeDaysLabel}</div>
           </td>
           <td class="py-3 px-4 max-w-md min-w-0">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -1884,14 +1886,14 @@ export async function loadKpiImpactView(force = false) {
             </div>
             ${secondTopicHtml}
           </td>
+          <td class="py-3 px-4 text-center">
+            ${renderImpactTrendSparkline(u.scores)}
+          </td>
           <td class="py-3 px-4 text-right whitespace-nowrap">
             ${hasKpi
               ? `<div class="font-mono font-extrabold text-xs tabular-nums ${skorClass}">${formatKpiPct(u.kpi_score)}</div>`
               : `<span class="text-xs text-gray-400 font-mono">-</span>`
             }
-          </td>
-          <td class="py-3 px-4 text-center">
-            ${renderImpactTrendSparkline(u.scores)}
           </td>
         </tr>
       `;

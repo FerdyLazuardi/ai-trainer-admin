@@ -1,6 +1,6 @@
 // src/scripts/main.ts
-import { initClock, initDetailModal, initExchangeRate, notify } from './utils';
-import { activeTab, initSidebar, switchTab } from './sidebar';
+import { initDetailModal, initExchangeRate, notify } from './utils';
+import { activeTab, initSidebar } from './sidebar';
 import { loadSyncTelemetry, initSyncTab } from './sync';
 import { initConvertTab } from './convert';
 import { rawChatLogs, loadChatLogs, renderChatLogsTable, initLogsTab, lastKPIs } from './logs';
@@ -11,7 +11,6 @@ import { initPromptsTab, loadSystemPrompts } from './prompts';
 
 function init() {
   // 1. Core Utils & Global UI
-  initClock();
   initDetailModal();
 
   initExchangeRate((rate) => {
@@ -49,15 +48,7 @@ function init() {
   initCoursesTab();
   initPromptsTab();
 
-  // 4. Quick button from ChatLogs subtab to Prompts
-  const btnGotoPrompts = document.getElementById('btn-goto-prompts');
-  if (btnGotoPrompts) {
-    btnGotoPrompts.addEventListener('click', () => {
-      switchTab('prompts');
-    });
-  }
-
-  // 5. Global Refresh Button
+  // 4. Global Refresh Button
   const btnRefreshAll = document.getElementById('btn-refresh-all');
   if (btnRefreshAll) {
     btnRefreshAll.addEventListener('click', () => {
