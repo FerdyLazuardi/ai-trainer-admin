@@ -16,28 +16,40 @@ export const GET: APIRoute = async ({ request }) => {
 
   // 1. Primary Path: Query PostgreSQL on Proxmox Backend (Live, No Stale Cache)
   try {
-    let pgEndpoint = `${backendUrl}/admin/spreadsheet/${scope}?page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`;
-    if (search) {
-      pgEndpoint += `&search=${encodeURIComponent(search)}`;
-    }
-    if (role && role !== 'ALL') {
-      pgEndpoint += `&role=${encodeURIComponent(role)}`;
+    let pgEndpoint =
+      scope === 'summary'
+        ? `${backendUrl}/admin/spreadsheet/summary`
+        : `${backendUrl}/admin/spreadsheet/${scope}?page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`;
+    if (scope !== 'summary') {
+      if (search) {
+        pgEndpoint += `&search=${encodeURIComponent(search)}`;
+      }
+      if (role && role !== 'ALL') {
+        pgEndpoint += `&role=${encodeURIComponent(role)}`;
+      }
     }
 
-    const pgRes = await fetch(pgEndpoint, {
+    let pgRes = await fetch(pgEndpoint, {
       headers: {
         'X-API-Key': adminKey,
       },
     });
 
+    if (!pgRes.ok && scope === 'summary' && pgRes.status === 404) {
+      pgRes = await fetch(`${backendUrl}/admin/spreadsheet/users?page=1&limit=1`, {
+        headers: {
+          'X-API-Key': adminKey,
+        },
+      });
+    }
+
     if (pgRes.ok) {
-      const data = await pgRes.json();
-      data.source = 'postgresql';
-      return new Response(JSON.stringify(data), {
+      return new Response(pgRes.body, {
         status: 200,
         headers: {
           'Content-Type': 'application/json',
           'X-DataSource': 'PostgreSQL-Proxmox',
+          'Cache-Control': 'private, max-age=20',
         },
       });
     }

@@ -107,7 +107,7 @@ export async function loadActiveKB(force = false) {
   if (btnKbRefresh) btnKbRefresh.disabled = true;
 
   try {
-    const res = await fetch('/api/kb');
+    const res = await fetch(force ? '/api/kb?refresh=1' : '/api/kb');
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || `HTTP ${res.status}`);
@@ -353,7 +353,13 @@ export function initKbTab() {
   const kbTopicsContainer = document.getElementById('kb-topics-container');
   const kbRawContainer = document.getElementById('kb-raw-container');
 
-  if (kbSearchInput) kbSearchInput.addEventListener('input', applyKBFilter);
+  let kbSearchTimer: ReturnType<typeof setTimeout> | null = null;
+  if (kbSearchInput) {
+    kbSearchInput.addEventListener('input', () => {
+      if (kbSearchTimer) clearTimeout(kbSearchTimer);
+      kbSearchTimer = setTimeout(applyKBFilter, 200);
+    });
+  }
   if (kbTopicSelect) kbTopicSelect.addEventListener('change', applyKBFilter);
 
   // View Switcher: Topic Cards vs Raw Markdown

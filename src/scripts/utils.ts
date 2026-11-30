@@ -15,13 +15,33 @@ export function estimateIndonesianTokens(text: string): number {
   return Math.round((byWords + byChars) / 2);
 }
 
+const FX_CACHE_KEY = 'cag:fx:usd_idr';
+const FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
 export async function initExchangeRate(onUpdated?: (rate: number) => void) {
+  try {
+    const cached = localStorage.getItem(FX_CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && typeof parsed.rate === 'number' && parsed.rate > 0 && Date.now() - Number(parsed.ts || 0) < FX_CACHE_TTL_MS) {
+        USD_TO_IDR = parsed.rate;
+        if (onUpdated) onUpdated(USD_TO_IDR);
+        return;
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+
   try {
     const res = await fetch('https://open.er-api.com/v6/latest/USD');
     if (res.ok) {
       const data = await res.json();
       if (data && data.rates && data.rates.IDR) {
         USD_TO_IDR = Number(data.rates.IDR);
+        try {
+          localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate: USD_TO_IDR, ts: Date.now() }));
+        } catch {}
         if (onUpdated) onUpdated(USD_TO_IDR);
       }
     }

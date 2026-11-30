@@ -44,7 +44,10 @@ async function loadEmployeeTelemetry() {
   const fieldDayOfWeek = document.getElementById('field-day-of-week');
 
   try {
-    const res = await fetch('/api/schedule');
+    const [res, kpiRes] = await Promise.all([
+      fetch('/api/schedule'),
+      fetch('/api/kpi?scope=summary').catch(() => null),
+    ]);
     if (!res.ok) throw new Error('API unreachable');
     const data = await res.json();
 
@@ -101,14 +104,16 @@ async function loadEmployeeTelemetry() {
       }
     }
 
-    // Live count from PostgreSQL table user_kpi_data
+    // Live count from PostgreSQL table user_kpi_data (fetched in parallel above)
     try {
-      const kpiRes = await fetch('/api/kpi?scope=users&page=1&limit=1');
-      if (kpiRes.ok) {
+      if (kpiRes && kpiRes.ok) {
         const kpiData = await kpiRes.json();
         const liveTotal = kpiData.total ?? kpiData.users_total ?? 0;
         if (statUserCount) statUserCount.innerText = Number(liveTotal).toLocaleString('id-ID');
         if (kpiTotalBadge) kpiTotalBadge.innerText = Number(liveTotal).toLocaleString('id-ID');
+        if (statBranchCount && kpiData.branches_total !== undefined) {
+          statBranchCount.innerText = Number(kpiData.branches_total).toLocaleString('id-ID');
+        }
       } else if (statUserCount) {
         statUserCount.innerText = '0';
       }
@@ -163,7 +168,10 @@ async function loadHistoryTelemetry() {
   const historyFieldDayOfWeek = document.getElementById('history-field-day-of-week');
 
   try {
-    const res = await fetch('/api/history/schedule');
+    const [res, summaryRes] = await Promise.all([
+      fetch('/api/history/schedule'),
+      fetch('/api/history/summary').catch(() => null),
+    ]);
     if (!res.ok) throw new Error('API unreachable');
     const data = await res.json();
 
@@ -240,10 +248,9 @@ async function loadHistoryTelemetry() {
       }
     }
 
-    // Live count from PostgreSQL table user_kpi_history
+    // Live count from PostgreSQL table user_kpi_history (fetched in parallel above)
     try {
-      const summaryRes = await fetch('/api/history/summary');
-      if (summaryRes.ok) {
+      if (summaryRes && summaryRes.ok) {
         const summaryData = await summaryRes.json();
         const totalCount = summaryData.total ?? summaryData.active ?? 0;
         if (historyStatCount) historyStatCount.innerText = Number(totalCount).toLocaleString('id-ID');
@@ -316,7 +323,10 @@ async function loadCourseTelemetry() {
   const courseFieldDayOfWeek = document.getElementById('course-field-day-of-week');
 
   try {
-    const res = await fetch('/api/courses/schedule');
+    const [res, summaryRes] = await Promise.all([
+      fetch('/api/courses/schedule'),
+      fetch('/api/courses/summary').catch(() => null),
+    ]);
     if (!res.ok) throw new Error('API unreachable');
     const data = await res.json();
 
@@ -373,10 +383,9 @@ async function loadCourseTelemetry() {
       }
     }
 
-    // Live count from PostgreSQL table course_catalog
+    // Live count from PostgreSQL table course_catalog (fetched in parallel above)
     try {
-      const summaryRes = await fetch('/api/courses/summary');
-      if (summaryRes.ok) {
+      if (summaryRes && summaryRes.ok) {
         const summaryData = await summaryRes.json();
         const activeCount = summaryData.active ?? summaryData.total ?? 0;
         if (courseStatCount) courseStatCount.innerText = Number(activeCount).toLocaleString('id-ID');
