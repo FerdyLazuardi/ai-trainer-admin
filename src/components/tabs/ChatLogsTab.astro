@@ -691,21 +691,23 @@ const { isActive = false } = Astro.props;
       </div>
     </div>
 
-    <!-- Main Focused Table: User | Questions | Top Topic | Trend | KPI Score -->
+    <!-- Main Focused Table: NIK | User | Role | Questions | Top Topic | Trend | KPI Score -->
     <div class="rounded-2xl border border-gray-200/80 overflow-hidden shadow-xs bg-white">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="bg-gray-50/80 border-b border-gray-200/80 text-gray-600 uppercase text-[10px] font-bold tracking-wide">
             <tr>
+              <th class="py-3.5 px-4 w-28">NIK</th>
               <th class="py-3.5 px-4">User (Field Office)</th>
-              <th class="py-3.5 px-4 w-32 text-right">Questions</th>
+              <th class="py-3.5 px-4 w-28">Role</th>
+              <th class="py-3.5 px-4 w-28 text-right">Questions</th>
               <th class="py-3.5 px-4">Top Topic</th>
-              <th class="py-3.5 px-4 w-48 text-center">Trend</th>
-              <th class="py-3.5 px-4 w-28 text-right">KPI Score</th>
+              <th class="py-3.5 px-4 w-44 text-center">Trend</th>
+              <th class="py-3.5 px-4 w-24 text-right">KPI Score</th>
             </tr>
           </thead>
           <tbody id="impact-employee-rows" class="divide-y divide-gray-100 text-gray-700">
-            <tr><td colspan="5" class="py-8 text-center text-gray-500">Loading data...</td></tr>
+            <tr><td colspan="7" class="py-8 text-center text-gray-500">Loading data...</td></tr>
           </tbody>
         </table>
       </div>

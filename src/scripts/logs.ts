@@ -1708,7 +1708,7 @@ function setKpiImpactLoadingState() {
   const btnPrev = document.getElementById('btn-impact-prev') as HTMLButtonElement | null;
   const btnNext = document.getElementById('btn-impact-next') as HTMLButtonElement | null;
   if (empRows) {
-    empRows.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-500">Loading data...</td></tr>`;
+    empRows.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-500">Loading data...</td></tr>`;
   }
   if (btnPrev) btnPrev.disabled = true;
   if (btnNext) btnNext.disabled = true;
@@ -1835,7 +1835,7 @@ export async function loadKpiImpactView(force = false) {
     const totalPages = Math.max(1, Math.ceil(totalFiltered / IMPACT_PAGE_SIZE));
 
     if (users.length === 0) {
-      empRows.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">No matching Field Office users found in this month.</td></tr>`;
+      empRows.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400">No matching Field Office users found in this month.</td></tr>`;
       if (pageIndicator) pageIndicator.innerText = 'Showing 0 users';
       if (currentPageEl) currentPageEl.innerText = '1 / 1';
       if (btnPrev) btnPrev.disabled = true;
@@ -1867,13 +1867,18 @@ export async function loadKpiImpactView(force = false) {
 
       return `
         <tr class="hover:bg-gray-50/80 transition-colors">
+          <td class="py-3 px-4 whitespace-nowrap">
+            ${u.username
+              ? `<span class="text-xs text-gray-900 font-mono font-bold tabular-nums">${escapeHtml(u.username)}</span>`
+              : `<span class="text-xs text-gray-400 font-mono">-</span>`
+            }
+          </td>
           <td class="py-3 px-4">
             <div class="font-bold text-gray-900 text-xs">${escapeHtml(u.full_name || u.username || '-')}</div>
-            <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-              <span class="inline-block px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold text-[10px]">${escapeHtml(u.role || '-')}</span>
-              ${u.username ? `<span class="text-[10px] text-gray-500 font-mono">NIK: ${escapeHtml(u.username)}</span>` : ''}
-            </div>
-            ${geoParts.length ? `<div class="text-[10px] text-gray-500 mt-1 truncate max-w-[260px]">${escapeHtml(geoParts.join(' • '))}</div>` : ''}
+            ${geoParts.length ? `<div class="text-[10px] text-gray-500 mt-0.5 truncate max-w-[260px]">${escapeHtml(geoParts.join(' • '))}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold text-[11px]">${escapeHtml(u.role || '-')}</span>
           </td>
           <td class="py-3 px-4 text-right whitespace-nowrap">
             <div class="font-mono font-extrabold text-gray-900 text-xs tabular-nums">${Number(u.total_turns || 0).toLocaleString('id-ID')}x</div>
@@ -1901,7 +1906,7 @@ export async function loadKpiImpactView(force = false) {
   } catch (err: any) {
     if (gen !== _kpiImpactGen) return;
     console.error('Failed to load KPI impact:', err);
-    empRows.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-rose-600 font-mono">Error loading data: ${escapeHtml(err.message)}</td></tr>`;
+    empRows.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-600 font-mono">Error loading data: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
