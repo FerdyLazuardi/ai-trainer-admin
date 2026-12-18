@@ -1102,6 +1102,91 @@ export function renderLTMTable() {
   `).join('');
 }
 
+function csvCell(val: unknown): string {
+  let s = val === null || val === undefined ? '' : String(val);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+let sessionsExportRunning = false;
+
+async function exportSessionsToCsv() {
+  if (sessionsExportRunning) return;
+  const btn = document.getElementById('btn-export-sessions-csv') as HTMLButtonElement | null;
+  const label = document.getElementById('btn-export-sessions-csv-label');
+  const searchInput = document.getElementById('explorer-search-input') as HTMLInputElement | null;
+
+  const { dateFrom, dateTo } = getActiveDateRange();
+  const q = (searchInput?.value || '').trim();
+  const pageLimit = 100;
+
+  sessionsExportRunning = true;
+  if (btn) btn.disabled = true;
+
+  try {
+    const all: any[] = [];
+    let page = 1;
+    let totalPages = 1;
+    do {
+      const params = new URLSearchParams({
+        view: 'sessions',
+        account_type: explorerAccountFilter,
+        page: String(page),
+        limit: String(pageLimit),
+      });
+      if (dateFrom) params.set('date_from', dateFrom);
+      if (dateTo) params.set('date_to', dateTo);
+      if (q) params.set('search', q);
+
+      const res = await fetch(`/api/logs?${params.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+      all.push(...sessions);
+      totalPages = Math.max(1, Math.ceil(Number(data.total_sessions || 0) / pageLimit));
+      if (label) label.innerText = `Exporting ${Math.min(page, totalPages)}/${totalPages}...`;
+      if (sessions.length === 0) break;
+      page++;
+    } while (page <= totalPages);
+
+    if (all.length === 0) {
+      alert('Tidak ada session untuk di-export dengan filter saat ini.');
+      return;
+    }
+
+    const header = [
+      'User', 'Username', 'User ID', 'Role', 'Point', 'Area', 'Regional', 'Pulau',
+      'Session ID', 'Total Turns', 'Latest Activity',
+    ];
+    const lines = [header.map(csvCell).join(',')];
+    for (const s of all) {
+      const sid = s.session_id || 'Unknown';
+      const u = parseSessionUser(sid, s);
+      lines.push([
+        u.name, u.username, u.id, u.role, u.point, u.area, u.regional, u.pulau,
+        sid, Number(s.turns_count || 0), s.latest_activity || '',
+      ].map(csvCell).join(','));
+    }
+
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `active_users_sessions_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err: any) {
+    console.error('Failed to export sessions CSV:', err);
+    alert(`Gagal export CSV: ${err.message || err}`);
+  } finally {
+    sessionsExportRunning = false;
+    if (btn) btn.disabled = false;
+    if (label) label.innerText = 'Export CSV';
+  }
+}
+
 function exportFilteredLogsToCsv() {
   const { dateFrom, dateTo } = getActiveDateRange();
   const { search, intent } = getLogsFilterParams();
@@ -2060,6 +2145,8 @@ export function initLogsTab() {
       void fetchLogsPage(1, { includeOverview: false });
     });
   }
+
+  document.getElementById('btn-export-sessions-csv')?.addEventListener('click', exportSessionsToCsv);
 
   if (btnExportLogsCsv) {
     btnExportLogsCsv.addEventListener('click', exportFilteredLogsToCsv);
