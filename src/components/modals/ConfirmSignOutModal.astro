@@ -23,9 +23,11 @@
       <button id="btn-cancel-signout" type="button" class="px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 active:bg-gray-100 text-xs font-semibold text-gray-700 cursor-pointer transition-colors">
         Cancel
       </button>
-      <a href="/api/auth/logout" id="btn-confirm-signout" class="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-black active:scale-[0.99] text-xs font-semibold text-white shadow-xs cursor-pointer inline-flex items-center gap-2 transition-all">
-        Sign Out
-      </a>
+      <form method="POST" action="/api/auth/logout" class="inline">
+        <button type="submit" id="btn-confirm-signout" class="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-black active:scale-[0.99] text-xs font-semibold text-white shadow-xs cursor-pointer inline-flex items-center gap-2 transition-all">
+          Sign Out
+        </button>
+      </form>
     </div>
   </div>
 </dialog>

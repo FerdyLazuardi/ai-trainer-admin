@@ -78,7 +78,7 @@ export default defineConfig({
         context: 'server',
         access: 'secret',
         optional: true,
-        default: 'amartha_cag_secret_session_token_key_2026',
+        default: '',
       }),
     },
   },

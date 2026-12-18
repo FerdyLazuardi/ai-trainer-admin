@@ -1,10 +1,12 @@
 ---
 // src/pages/pending-access.astro
 import '../styles/global.css';
-import { AUTH_SECRET } from 'astro:env/server';
-import { verifySession, SESSION_COOKIE_NAME } from '../lib/auth';
+import { AUTH_SECRET, SUPER_ADMIN_EMAILS } from 'astro:env/server';
+import { verifySession, resolveAuthSecret, SESSION_COOKIE_NAME } from '../lib/auth';
+import { getUser } from '../lib/kv';
 
-const authSecret = AUTH_SECRET || (process.env.AUTH_SECRET ?? 'amartha_cag_secret_session_token_key_2026');
+const authSecret = resolveAuthSecret(AUTH_SECRET);
+const superAdmins = SUPER_ADMIN_EMAILS || (process.env.SUPER_ADMIN_EMAILS ?? 'ferdy.lazuardi@amartha.com,anggit.furqon@amartha.com');
 const cookieVal = Astro.cookies.get(SESSION_COOKIE_NAME)?.value;
 const session = await verifySession(cookieVal, authSecret);
 
@@ -12,13 +14,16 @@ if (!session) {
   return Astro.redirect('/login');
 }
 
-if (session.status === 'APPROVED') {
+const liveRecord = await getUser(Astro.locals, session.email, superAdmins);
+const effectiveStatus = liveRecord?.status || session.status;
+
+if (effectiveStatus === 'APPROVED') {
   return Astro.redirect('/');
 }
 
 const userEmail = session.email;
 const userName = session.name || userEmail.split('@')[0];
-const isRejected = session.status === 'REJECTED';
+const isRejected = effectiveStatus === 'REJECTED';
 ---
 
 <!DOCTYPE html>
@@ -94,12 +99,14 @@ const isRejected = session.status === 'REJECTED';
           </button>
         )}
 
-        <a
-          href="/api/auth/logout"
-          class="w-full min-h-11 inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-gray-200/90 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-all cursor-pointer"
-        >
-          Sign in with another account
-        </a>
+        <form method="POST" action="/api/auth/logout" class="w-full">
+          <button
+            type="submit"
+            class="w-full min-h-11 inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-gray-200/90 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-all cursor-pointer"
+          >
+            Sign in with another account
+          </button>
+        </form>
       </div>
 
       <!-- Info note -->

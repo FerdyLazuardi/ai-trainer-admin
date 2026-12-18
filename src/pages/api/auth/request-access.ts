@@ -1,11 +1,11 @@
 // src/pages/api/auth/request-access.ts
 import type { APIRoute } from 'astro';
 import { AUTH_SECRET, SUPER_ADMIN_EMAILS } from 'astro:env/server';
-import { verifySession, signSession, SESSION_COOKIE_NAME } from '../../../lib/auth';
+import { verifySession, signSession, resolveAuthSecret, SESSION_COOKIE_NAME, SESSION_MAX_AGE_SEC } from '../../../lib/auth';
 import { getUser, saveUser } from '../../../lib/kv';
 
-export const POST: APIRoute = async ({ cookies, locals, request }) => {
-  const authSecret = AUTH_SECRET || (process.env.AUTH_SECRET ?? 'amartha_cag_secret_session_token_key_2026');
+export const POST: APIRoute = async ({ url, cookies, locals }) => {
+  const authSecret = resolveAuthSecret(AUTH_SECRET);
   const superAdmins = SUPER_ADMIN_EMAILS || (process.env.SUPER_ADMIN_EMAILS ?? 'ferdy.lazuardi@amartha.com,anggit.furqon@amartha.com');
 
   const cookieVal = cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -43,15 +43,16 @@ export const POST: APIRoute = async ({ cookies, locals, request }) => {
         role: userRecord.role,
         status: 'APPROVED',
       },
-      authSecret
+      authSecret,
+      SESSION_MAX_AGE_SEC
     );
 
     cookies.set(SESSION_COOKIE_NAME, newSessionToken, {
       path: '/',
       httpOnly: true,
-      secure: true,
+      secure: url.protocol === 'https:',
       sameSite: 'lax',
-      maxAge: 7 * 24 * 3600,
+      maxAge: SESSION_MAX_AGE_SEC,
     });
 
     return new Response(JSON.stringify({ ok: true, status: 'APPROVED' }), {

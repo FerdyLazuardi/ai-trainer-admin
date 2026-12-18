@@ -2,7 +2,7 @@
 // src/pages/index.astro
 import '../styles/global.css';
 import { AUTH_SECRET } from 'astro:env/server';
-import { verifySession, SESSION_COOKIE_NAME } from '../lib/auth';
+import { verifySession, resolveAuthSecret, SESSION_COOKIE_NAME } from '../lib/auth';
 
 // Layout & UI Components
 import Toast from '../components/ui/Toast.astro';
@@ -27,7 +27,7 @@ import CourseListTab from '../components/tabs/CourseListTab.astro';
 import SystemPromptsTab from '../components/tabs/SystemPromptsTab.astro';
 
 // Authenticate session from middleware or cookie
-const authSecret = AUTH_SECRET || (process.env.AUTH_SECRET ?? 'amartha_cag_secret_session_token_key_2026');
+const authSecret = resolveAuthSecret(AUTH_SECRET);
 const cookieVal = Astro.cookies.get(SESSION_COOKIE_NAME)?.value;
 const user = (Astro.locals as any).user || (await verifySession(cookieVal, authSecret));
 

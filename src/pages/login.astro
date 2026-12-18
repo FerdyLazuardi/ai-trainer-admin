@@ -12,13 +12,22 @@ if (errorParam === 'invalid_domain') {
   noticeMessage = 'Access Restricted: Only @amartha.com accounts are permitted to sign in.';
   isError = true;
 } else if (errorParam === 'missing_credentials') {
-  noticeMessage = 'Setup Required: Google OAuth credentials have not been configured yet.';
+  noticeMessage = 'Setup Required: Authentication credentials have not been configured yet.';
   isError = true;
-} else if (errorParam === 'token_exchange_failed' || errorParam === 'userinfo_failed') {
+} else if (errorParam === 'invalid_state') {
+  noticeMessage = 'Sign-in session expired or invalid. Please try signing in again.';
+  isError = true;
+} else if (errorParam === 'session_revoked') {
+  noticeMessage = 'Your access has been revoked. Contact an administrator if this is unexpected.';
+  isError = true;
+} else if (errorParam === 'cancelled') {
+  noticeMessage = 'Sign-in was cancelled. Please try again.';
+  isError = true;
+} else if (errorParam === 'token_exchange_failed' || errorParam === 'userinfo_failed' || errorParam === 'auth_failed') {
   noticeMessage = 'Authentication failed. Please verify your connection and try again.';
   isError = true;
 } else if (errorParam) {
-  noticeMessage = `Unable to sign in: ${errorParam}`;
+  noticeMessage = 'Unable to sign in. Please try again.';
   isError = true;
 } else if (logoutParam === '1') {
   noticeMessage = 'You have been successfully signed out.';

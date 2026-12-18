@@ -1,17 +1,18 @@
 // src/pages/api/auth/approve.ts
 import type { APIRoute } from 'astro';
 import { AUTH_SECRET, SUPER_ADMIN_EMAILS } from 'astro:env/server';
-import { verifySession, SESSION_COOKIE_NAME } from '../../../lib/auth';
+import { verifySession, resolveAuthSecret, SESSION_COOKIE_NAME } from '../../../lib/auth';
 import { getUser, saveUser, deleteUser, isSuperAdmin, type UserRecord } from '../../../lib/kv';
 
 export const POST: APIRoute = async ({ request, cookies, locals }) => {
-  const authSecret = AUTH_SECRET || (process.env.AUTH_SECRET ?? 'amartha_cag_secret_session_token_key_2026');
+  const authSecret = resolveAuthSecret(AUTH_SECRET);
   const superAdmins = SUPER_ADMIN_EMAILS || (process.env.SUPER_ADMIN_EMAILS ?? 'ferdy.lazuardi@amartha.com,anggit.furqon@amartha.com');
 
-  const cookieVal = cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = await verifySession(cookieVal, authSecret);
+  const localUser = (locals as any).user;
+  const session = localUser || (await verifySession(cookies.get(SESSION_COOKIE_NAME)?.value, authSecret));
+  const liveUser = session ? await getUser(locals, session.email, superAdmins) : null;
 
-  if (!session || session.role !== 'ADMIN') {
+  if (!session || !liveUser || liveUser.status !== 'APPROVED' || liveUser.role !== 'ADMIN') {
     return new Response(JSON.stringify({ error: 'Forbidden: Admin access required' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' },

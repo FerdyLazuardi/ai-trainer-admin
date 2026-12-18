@@ -1,23 +1,39 @@
 // src/pages/api/auth/callback.ts
 import type { APIRoute } from 'astro';
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET, SUPER_ADMIN_EMAILS } from 'astro:env/server';
-import { signSession, SESSION_COOKIE_NAME } from '../../../lib/auth';
+import {
+  signSession,
+  resolveAuthSecret,
+  timingSafeEqual,
+  SESSION_COOKIE_NAME,
+  OAUTH_STATE_COOKIE_NAME,
+  SESSION_MAX_AGE_SEC,
+} from '../../../lib/auth';
 import { getUser, saveUser, isSuperAdmin } from '../../../lib/kv';
 
 export const GET: APIRoute = async ({ url, cookies, redirect, locals }) => {
   const code = url.searchParams.get('code');
   const error = url.searchParams.get('error');
+  const stateParam = url.searchParams.get('state') || '';
+  const stateCookie = cookies.get(OAUTH_STATE_COOKIE_NAME)?.value || '';
+
+  // Always consume OAuth state cookie immediately
+  cookies.delete(OAUTH_STATE_COOKIE_NAME, { path: '/api/auth/callback' });
 
   if (error || !code) {
-    return redirect(`/login?error=${encodeURIComponent(error || 'cancelled')}`);
+    return redirect('/login?error=cancelled');
+  }
+
+  if (!stateParam || !stateCookie || !timingSafeEqual(stateParam, stateCookie)) {
+    return redirect('/login?error=invalid_state');
   }
 
   const clientId = GOOGLE_CLIENT_ID || (process.env.GOOGLE_CLIENT_ID ?? '');
   const clientSecret = GOOGLE_CLIENT_SECRET || (process.env.GOOGLE_CLIENT_SECRET ?? '');
-  const authSecret = AUTH_SECRET || (process.env.AUTH_SECRET ?? 'amartha_cag_secret_session_token_key_2026');
+  const authSecret = resolveAuthSecret(AUTH_SECRET);
   const superAdmins = SUPER_ADMIN_EMAILS || (process.env.SUPER_ADMIN_EMAILS ?? 'ferdy.lazuardi@amartha.com,anggit.furqon@amartha.com');
 
-  if (!clientId || !clientSecret) {
+  if (!clientId || !clientSecret || !authSecret) {
     return redirect('/login?error=missing_credentials');
   }
 
@@ -58,8 +74,8 @@ export const GET: APIRoute = async ({ url, cookies, redirect, locals }) => {
     const name = googleUser.name || email.split('@')[0];
     const picture = googleUser.picture || '';
 
-    // 3. STRICT DOMAIN VALIDATION: Only @amartha.com accounts permitted
-    if (!email.endsWith('@amartha.com')) {
+    // 3. STRICT DOMAIN & EMAIL VERIFICATION: Only verified @amartha.com accounts permitted
+    if (googleUser.verified_email === false || !email.endsWith('@amartha.com')) {
       return redirect('/login?error=invalid_domain');
     }
 
@@ -118,7 +134,8 @@ export const GET: APIRoute = async ({ url, cookies, redirect, locals }) => {
         role,
         status,
       },
-      authSecret
+      authSecret,
+      SESSION_MAX_AGE_SEC
     );
 
     cookies.set(SESSION_COOKIE_NAME, sessionToken, {
@@ -126,7 +143,7 @@ export const GET: APIRoute = async ({ url, cookies, redirect, locals }) => {
       httpOnly: true,
       secure: url.protocol === 'https:',
       sameSite: 'lax',
-      maxAge: 7 * 24 * 3600, // 7 days
+      maxAge: SESSION_MAX_AGE_SEC,
     });
 
     // 6. Route to dashboard if approved, otherwise to pending approval page
@@ -137,6 +154,6 @@ export const GET: APIRoute = async ({ url, cookies, redirect, locals }) => {
     }
   } catch (err: any) {
     console.error('Auth callback error:', err);
-    return redirect(`/login?error=${encodeURIComponent(err.message || 'unknown')}`);
+    return redirect('/login?error=auth_failed');
   }
 };
