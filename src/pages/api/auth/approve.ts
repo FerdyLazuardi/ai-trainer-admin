@@ -27,14 +27,21 @@ export const POST: APIRoute = async ({ request, cookies, locals }) => {
       role?: 'ADMIN' | 'MEMBER';
     };
 
-    if (!email) {
-      return new Response(JSON.stringify({ error: 'Missing user email' }), {
+    const ALLOWED_ACTIONS = new Set(['approve', 'reject', 'toggle_role', 'delete']);
+    if (!email || typeof email !== 'string' || !ALLOWED_ACTIONS.has(action)) {
+      return new Response(JSON.stringify({ error: 'Invalid email or action' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
     const targetEmail = email.toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+      return new Response(JSON.stringify({ error: 'Invalid email format' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
     // Prevent modifying permanent Super Admin accounts
     if (isSuperAdmin(targetEmail, superAdmins) && (action === 'delete' || action === 'reject')) {

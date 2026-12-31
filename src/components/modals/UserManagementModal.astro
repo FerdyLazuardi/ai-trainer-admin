@@ -45,6 +45,7 @@
 </dialog>
 
 <script>
+  import { escapeHtml } from '../../scripts/utils';
   // User Management Script
   const modal = document.getElementById('user-mgmt-modal') as HTMLDialogElement | null;
   const closeBtn = document.getElementById('user-mgmt-close');
@@ -109,40 +110,40 @@
           <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center shrink-0">
-                ${(u.name || u.email).charAt(0).toUpperCase()}
+                ${escapeHtml((u.name || u.email).charAt(0).toUpperCase())}
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold text-gray-900 truncate">${u.name || u.email.split('@')[0]}</span>
+                  <span class="font-bold text-gray-900 truncate">${escapeHtml(u.name || u.email.split('@')[0])}</span>
                   ${roleBadge}
                   ${statusBadge}
                   ${isSuperAdmin ? '<span class="text-[9px] font-mono text-gray-400">(Super Admin)</span>' : ''}
                 </div>
-                <div class="text-[11px] text-gray-500 font-mono truncate">${u.email}</div>
+                <div class="text-[11px] text-gray-500 font-mono truncate">${escapeHtml(u.email)}</div>
               </div>
             </div>
 
             <!-- Actions -->
             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               ${isPending ? `
-                <button data-action="approve" data-email="${u.email}" class="btn-action-user px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                <button data-action="approve" data-email="${escapeHtml(u.email)}" class="btn-action-user px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-[11px] font-semibold cursor-pointer transition-colors">
                   Approve
                 </button>
-                <button data-action="reject" data-email="${u.email}" class="btn-action-user px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-rose-50 hover:text-rose-700 text-gray-600 text-[11px] font-medium cursor-pointer transition-colors">
+                <button data-action="reject" data-email="${escapeHtml(u.email)}" class="btn-action-user px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-rose-50 hover:text-rose-700 text-gray-600 text-[11px] font-medium cursor-pointer transition-colors">
                   Decline
                 </button>
               ` : ''}
 
               ${(!isSuperAdmin && !isPending) ? `
-                <button data-action="toggle_role" data-email="${u.email}" class="btn-action-user px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-[11px] font-medium cursor-pointer transition-colors" title="Toggle role">
+                <button data-action="toggle_role" data-email="${escapeHtml(u.email)}" class="btn-action-user px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-[11px] font-medium cursor-pointer transition-colors" title="Toggle role">
                   ${isAdmin ? 'Demote to Member' : 'Promote to Admin'}
                 </button>
                 ${isApproved ? `
-                  <button data-action="reject" data-email="${u.email}" class="btn-action-user px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-rose-50 text-rose-600 text-[11px] font-medium cursor-pointer transition-colors" title="Revoke access">
+                  <button data-action="reject" data-email="${escapeHtml(u.email)}" class="btn-action-user px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-rose-50 text-rose-600 text-[11px] font-medium cursor-pointer transition-colors" title="Revoke access">
                     Revoke
                   </button>
                 ` : `
-                  <button data-action="approve" data-email="${u.email}" class="btn-action-user px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                  <button data-action="approve" data-email="${escapeHtml(u.email)}" class="btn-action-user px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-[11px] font-semibold cursor-pointer transition-colors">
                     Re-Approve
                   </button>
                 `}

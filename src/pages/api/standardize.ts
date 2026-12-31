@@ -52,7 +52,13 @@ ${i.rawMarkdown}
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const apiKey = LLM_API_KEY || process.env.LLM_API_KEY || '123456';
+  const apiKey = (LLM_API_KEY || process.env.LLM_API_KEY || '').trim();
+  if (!apiKey) {
+    return new Response(JSON.stringify({ error: 'LLM_API_KEY is not configured in server environment' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   const baseUrl = LLM_BASE_URL || process.env.LLM_BASE_URL || 'http://localhost:20128/v1';
 
   let body: any;

@@ -15,8 +15,8 @@ export const GET: APIRoute = async ({ request }) => {
 
   const url = new URL(request.url);
   const jobId = url.searchParams.get('job_id');
-  if (!jobId) {
-    return new Response(JSON.stringify({ error: 'Missing job_id parameter' }), {
+  if (!jobId || !/^[A-Za-z0-9_-]{1,128}$/.test(jobId)) {
+    return new Response(JSON.stringify({ error: 'Invalid job_id parameter' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });

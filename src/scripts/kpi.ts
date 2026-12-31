@@ -73,17 +73,20 @@ export async function loadKPIData(page = 1, force = false) {
       const roleEntries = Object.entries(data.role_counts).filter(([r]) => r && r !== 'UNKNOWN');
       
       if (roleEntries.length > 0 && kpiTargetRoles) {
-        kpiTargetRoles.innerHTML = roleEntries.map(([r, c]) => `
+        kpiTargetRoles.innerHTML = roleEntries.map(([r, c]) => {
+          const safeRole = escapeHtml(r);
+          return `
           <button
             type="button"
-            data-role-chip="${r}"
+            data-role-chip="${safeRole}"
             class="role-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gray-100/80 hover:bg-indigo-50 border border-gray-200/80 hover:border-indigo-300 text-xs font-bold text-gray-800 hover:text-indigo-700 transition-all cursor-pointer shadow-2xs group"
-            title="Filter by ${r}"
+            title="Filter by ${safeRole}"
           >
-            <span class="text-indigo-600 font-extrabold group-hover:text-indigo-700">${r}</span>
+            <span class="text-indigo-600 font-extrabold group-hover:text-indigo-700">${safeRole}</span>
             <span class="text-gray-500 font-semibold tabular-nums text-[11px] group-hover:text-indigo-600">(${Number(c).toLocaleString('id-ID')})</span>
           </button>
-        `).join('');
+        `;
+        }).join('');
 
         kpiTargetRoles.querySelectorAll('.role-chip').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -106,9 +109,10 @@ export async function loadKPIData(page = 1, force = false) {
 
         let optionsHtml = `<option value="ALL">All Roles (${totalCountFormatted})</option>`;
         roleEntries.forEach(([r, c]) => {
-          const desc = ROLE_NAMES[r] ? ` (${ROLE_NAMES[r]})` : '';
+          const desc = ROLE_NAMES[r] ? ` (${escapeHtml(ROLE_NAMES[r])})` : '';
+          const safeRole = escapeHtml(r);
           const countFormatted = Number(c).toLocaleString('id-ID');
-          optionsHtml += `<option value="${r}">${r}${desc} - ${countFormatted}</option>`;
+          optionsHtml += `<option value="${safeRole}">${safeRole}${desc} - ${countFormatted}</option>`;
         });
 
         kpiRoleFilter.innerHTML = optionsHtml;
@@ -123,7 +127,7 @@ export async function loadKPIData(page = 1, force = false) {
       if (uniqueRoles.length > 0) {
         kpiTargetRoles.innerHTML = uniqueRoles.map(r => `
           <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-gray-100 border border-gray-200 text-xs font-bold text-gray-800">
-            <span class="text-indigo-600 font-extrabold">${r}</span>
+            <span class="text-indigo-600 font-extrabold">${escapeHtml(r)}</span>
           </span>
         `).join('');
       }
@@ -134,7 +138,7 @@ export async function loadKPIData(page = 1, force = false) {
   } catch (err: any) {
     console.error('Failed to load KPI data:', err);
     if (kpiTableRows) {
-      kpiTableRows.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-rose-600 font-mono">Error loading PostgreSQL KPI: ${err.message}</td></tr>`;
+      kpiTableRows.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-rose-600 font-mono">Error loading PostgreSQL KPI: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 }
@@ -503,22 +507,22 @@ function buildEmployeeHistoryHtml(row: any, historyRecord?: any): string {
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-gray-100">
         <div class="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
           <span class="text-[10px] font-bold text-gray-400 uppercase block">Quarter 1</span>
-          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${q1}</div>
+          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${escapeHtml(q1)}</div>
           <span class="text-[9px] text-gray-400">Jan - Mar</span>
         </div>
         <div class="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
           <span class="text-[10px] font-bold text-gray-400 uppercase block">Quarter 2</span>
-          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${q2}</div>
+          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${escapeHtml(q2)}</div>
           <span class="text-[9px] text-gray-400">Apr - Jun</span>
         </div>
         <div class="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
           <span class="text-[10px] font-bold text-gray-400 uppercase block">Quarter 3</span>
-          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${q3}</div>
+          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${escapeHtml(q3)}</div>
           <span class="text-[9px] text-gray-400">Jul - Sep</span>
         </div>
         <div class="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
           <span class="text-[10px] font-bold text-gray-400 uppercase block">Quarter 4</span>
-          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${q4}</div>
+          <div class="text-xs sm:text-sm font-bold text-gray-900 font-mono mt-0.5">${escapeHtml(q4)}</div>
           <span class="text-[9px] text-gray-400">Oct - Dec</span>
         </div>
       </div>
@@ -637,21 +641,21 @@ export function renderKPITable() {
 
     return `
       <tr data-kpi-index="${idx}" class="kpi-row hover:bg-gray-50/80 transition-colors cursor-pointer group">
-        <td class="py-3 px-4 font-bold text-gray-900 font-mono group-hover:text-black transition-colors">${row.username || '-'}</td>
-        <td class="py-3 px-4 text-gray-900 font-semibold">${row.full_name || '-'}</td>
+        <td class="py-3 px-4 font-bold text-gray-900 font-mono group-hover:text-black transition-colors">${escapeHtml(row.username || '-')}</td>
+        <td class="py-3 px-4 text-gray-900 font-semibold">${escapeHtml(row.full_name || '-')}</td>
         <td class="py-3 px-4">
           <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-            ${row.role || row.position || 'BP'}
+            ${escapeHtml(row.role || row.position || 'BP')}
           </span>
         </td>
-        <td class="py-3 px-4 text-gray-600">${row.point || '-'}</td>
-        <td class="py-3 px-4 text-gray-500">${row.area || ''} / ${row.regional || ''}</td>
-        <td class="py-3 px-4 font-bold tabular-nums ${skorClass}">${skor}</td>
+        <td class="py-3 px-4 text-gray-600">${escapeHtml(row.point || '-')}</td>
+        <td class="py-3 px-4 text-gray-500">${escapeHtml(row.area || '')} / ${escapeHtml(row.regional || '')}</td>
+        <td class="py-3 px-4 font-bold tabular-nums ${skorClass}">${escapeHtml(skor)}</td>
         <td class="py-3 px-4 text-center">${renderKpiTrendSparkline(row)}</td>
         <td class="py-3 px-4 text-right">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${badgeClass}">
             <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
-            ${status}
+            ${escapeHtml(status)}
           </span>
         </td>
       </tr>
@@ -685,8 +689,8 @@ export function renderKPITable() {
             <div class="grid grid-cols-2 gap-2 shrink-0">
               ${highlights.map(([label, val]) => `
                 <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
-                  <span class="text-[11px] text-gray-500 font-semibold block">${label}</span>
-                  <div class="text-gray-900 font-bold text-xs truncate mt-0.5">${val || '-'}</div>
+                  <span class="text-[11px] text-gray-500 font-semibold block">${escapeHtml(label)}</span>
+                  <div class="text-gray-900 font-bold text-xs truncate mt-0.5">${escapeHtml(val || '-')}</div>
                 </div>
               `).join('')}
             </div>
@@ -696,8 +700,8 @@ export function renderKPITable() {
               <div class="flex-1 max-h-[250px] overflow-y-auto overflow-x-hidden space-y-1.5 pr-1 text-xs divide-y divide-gray-200/50 min-h-0">
                 ${entries.map(([k, v]) => `
                   <div class="flex items-center justify-between py-1.5 gap-2 min-w-0">
-                    <span class="text-gray-500 truncate text-[11px] min-w-0 flex-1">${k}</span>
-                    <span class="text-gray-900 font-semibold tabular-nums font-mono text-[11px] shrink-0 truncate text-right max-w-[60%]">${String(v)}</span>
+                    <span class="text-gray-500 truncate text-[11px] min-w-0 flex-1">${escapeHtml(k)}</span>
+                    <span class="text-gray-900 font-semibold tabular-nums font-mono text-[11px] shrink-0 truncate text-right max-w-[60%]">${escapeHtml(String(v))}</span>
                   </div>
                 `).join('')}
               </div>

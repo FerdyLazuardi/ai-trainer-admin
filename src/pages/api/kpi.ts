@@ -1,14 +1,22 @@
 import type { APIRoute } from 'astro';
 import { BACKEND_API_URL, ADMIN_API_KEY, SPREADSHEET_SYNC_URL, SPREADSHEET_SYNC_TOKEN } from 'astro:env/server';
 
+const ALLOWED_SCOPES = new Set(['summary', 'users', 'branches', 'history']);
+
 export const GET: APIRoute = async ({ request }) => {
   const backendUrl = BACKEND_API_URL || 'https://ai-trainer.lifeatamartha.com/api/v1';
   const adminKey = ADMIN_API_KEY || '';
   const gasUrl = SPREADSHEET_SYNC_URL || 'https://script.google.com/macros/s/AKfycbwXqV2YPmdcU6PmHVqdEA3edLBd-ZSoYfvTE6cCEfgDszVIRD-rUH3mrNBWooN8MvhXOg/exec';
-  const token = SPREADSHEET_SYNC_TOKEN || 'amartha_secret_kpi_token_2026';
+  const token = (SPREADSHEET_SYNC_TOKEN || '').trim();
 
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') || 'users';
+  if (!ALLOWED_SCOPES.has(scope)) {
+    return new Response(JSON.stringify({ error: 'Invalid scope parameter' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   const page = url.searchParams.get('page') || '1';
   const limit = url.searchParams.get('limit') || '50';
   const search = url.searchParams.get('search') || '';
@@ -58,6 +66,12 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   // 2. Fallback Path: Google Apps Script API (if backend route not yet deployed)
+  if (!token) {
+    return new Response(JSON.stringify({ error: 'KPI backend unavailable and fallback token not configured' }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   try {
     let targetUrl = `${gasUrl}?token=${encodeURIComponent(token)}&scope=${encodeURIComponent(scope)}&page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`;
     if (search) {

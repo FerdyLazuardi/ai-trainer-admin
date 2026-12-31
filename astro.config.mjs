@@ -30,7 +30,7 @@ export default defineConfig({
         context: 'server',
         access: 'secret',
         optional: true,
-        default: 'amartha_secret_kpi_token_2026',
+        default: '',
       }),
       LLAMA_CLOUD_API_KEY: envField.string({
         context: 'server',
@@ -48,7 +48,7 @@ export default defineConfig({
         context: 'server',
         access: 'secret',
         optional: true,
-        default: '123456',
+        default: '',
       }),
       LLM_MODEL: envField.string({
         context: 'server',

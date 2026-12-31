@@ -42,6 +42,10 @@ function applySecurityHeaders(res: Response): Response {
     headers.set('X-Frame-Options', 'DENY');
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    headers.set(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://open.er-api.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    );
   };
 
   try {
@@ -64,6 +68,36 @@ export const onRequest = defineMiddleware(async ({ request, url, cookies, redire
   const superAdmins =
     SUPER_ADMIN_EMAILS ||
     (process.env.SUPER_ADMIN_EMAILS ?? 'ferdy.lazuardi@amartha.com,anggit.furqon@amartha.com');
+
+  // 0. CSRF Origin / Sec-Fetch-Site verification for all mutating API calls
+  if (
+    pathname.startsWith('/api/') &&
+    (request.method === 'POST' ||
+      request.method === 'PUT' ||
+      request.method === 'PATCH' ||
+      request.method === 'DELETE')
+  ) {
+    const origin = request.headers.get('origin');
+    if (origin && origin !== url.origin) {
+      return applySecurityHeaders(
+        new Response(JSON.stringify({ error: 'Forbidden: Cross-origin request rejected' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+    }
+    if (!origin) {
+      const fetchSite = request.headers.get('sec-fetch-site');
+      if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+        return applySecurityHeaders(
+          new Response(JSON.stringify({ error: 'Forbidden: Cross-site request rejected' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        );
+      }
+    }
+  }
 
   // 1. Allow static assets and public routes
   if (

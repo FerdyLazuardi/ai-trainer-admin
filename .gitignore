@@ -28,6 +28,7 @@ pnpm-debug.log*
 
 # Cloudflare Wrangler runtime state
 .wrangler/
+.cloudflare/
 
 # macOS Finder metadata
 .DS_Store

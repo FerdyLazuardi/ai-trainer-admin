@@ -3,15 +3,18 @@ import { BACKEND_API_URL, ADMIN_API_KEY } from 'astro:env/server';
 
 export const GET: APIRoute = async ({ params }) => {
   const { id } = params;
-  if (!id) {
-    return new Response(JSON.stringify({ error: 'Missing job ID' }), { status: 400 });
+  if (!id || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) {
+    return new Response(JSON.stringify({ error: 'Invalid job ID' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   const backendUrl = BACKEND_API_URL || 'https://ai-trainer.lifeatamartha.com/api/v1';
   const adminKey = ADMIN_API_KEY || '';
 
   try {
-    const res = await fetch(`${backendUrl}/ingest/history/status/${id}`, {
+    const res = await fetch(`${backendUrl}/ingest/history/status/${encodeURIComponent(id)}`, {
       method: 'GET',
       headers: {
         'X-API-Key': adminKey,

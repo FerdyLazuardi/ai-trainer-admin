@@ -94,6 +94,20 @@ export function escapeHtml(str: any): string {
     .replace(/'/g, '&#039;');
 }
 
+export function safeHttpUrl(raw: any): string | null {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function formatTime(iso?: string | null): string {
   if (!iso) return '-';
   try {
